@@ -67,7 +67,14 @@
     const stickerAudio = await uploadAudio(snd, sndType);
     say("audio ok: " + stickerAudio.size + " bytes, " + stickerAudio.mimetype);
     say("sending sticker...");
-    const prep = req("WAWebPrepRawMedia").prepRawMedia(await opaque(img, "image/webp"), { asSticker: true });
+    // prepRawMedia(asSticker) redraws the image on a canvas and flattens animation.
+    // Build the prep ourselves with the webp bytes untouched (what WhatsApp does for ready-made stickers).
+    const MediaPrep = def(req("WAWebMediaPrep"));
+    const T = req("WAWebMediaTypes").OUTWARD_TYPES;
+    const prep = new MediaPrep(T.STICKER, Promise.resolve({
+      type: T.STICKER, mediaBlob: await opaque(img, "image/webp"), mimetype: "image/webp",
+      fullWidth: 512, fullHeight: 512, isAnimated: true,
+    }));
     await prep.sendToChat({ chat, options: { stickerAudio } });
     say("sent. Check the chat on your phone.");
   }
