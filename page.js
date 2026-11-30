@@ -71,11 +71,20 @@
     // Build the prep ourselves with the webp bytes untouched (what WhatsApp does for ready-made stickers).
     const MediaPrep = def(req("WAWebMediaPrep"));
     const T = req("WAWebMediaTypes").OUTWARD_TYPES;
+    // Let WhatsApp's own webp parser read the animation fields, as its normal sticker path does.
+    const blob = new Blob([img], { type: "image/webp" });
+    const dims = await req("WAWebMediaDataUtils").getImageWidthHeightNoOpaque(blob).catch(() => ({ width: 512, height: 512 }));
+    const w = await req("WAWebMediaDataUtils").parseWebpNoOpaque(blob);
+    say("webp parsed: animationDuration=" + w.animationDuration + " firstFrameLength=" + w.firstFrameLength + " loop=" + w.singleLoopDuration + " " + dims.width + "x" + dims.height);
     const prep = new MediaPrep(T.STICKER, Promise.resolve({
       type: T.STICKER, mediaBlob: await opaque(img, "image/webp"), mimetype: "image/webp",
-      fullWidth: 512, fullHeight: 512, isAnimated: true,
+      fullWidth: dims.width, fullHeight: dims.height,
+      isAnimated: w.animationDuration > 0,
+      animationDuration: w.animationDuration, firstFrameLength: w.firstFrameLength,
+      singleLoopDuration: w.singleLoopDuration, emojis: w.emojis,
     }));
     await prep.sendToChat({ chat, options: { stickerAudio } });
+    try { const m = chat.msgs.last(); say("sent msg: isAnimated=" + (m.isAnimated ?? (m.mediaData && m.mediaData.isAnimated)) + " type=" + m.type); } catch (e) {}
     say("sent. Check the chat on your phone.");
   }
 
