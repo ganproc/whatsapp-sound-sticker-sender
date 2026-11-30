@@ -1,12 +1,20 @@
 {
   "manifest_version": 3,
   "name": "WhatsApp Sound Sticker Sender",
-  "version": "0.1.0",
-  "description": "Send an animated sticker with an audio track from WhatsApp Web. Unofficial.",
+  "version": "0.2.0",
+  "description": "Drop a video, get an animated sticker with sound sent to the open WhatsApp Web chat. Unofficial.",
+  "permissions": ["sidePanel"],
+  "host_permissions": ["https://web.whatsapp.com/*"],
+  "action": { "default_title": "Sound sticker" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "panel/index.html" },
   "content_scripts": [
     { "matches": ["https://web.whatsapp.com/*"], "js": ["content.js"], "run_at": "document_idle" }
   ],
   "web_accessible_resources": [
     { "resources": ["page.js"], "matches": ["https://web.whatsapp.com/*"] }
-  ]
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
 }
