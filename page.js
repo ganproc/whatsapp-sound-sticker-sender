@@ -29,7 +29,10 @@
   }
   async function getChat(wid) {
     const C = req("WAWebCollections").Chat;
-    return C.get(wid) || (await C.find(wid));
+    const hit = C.get(wid);
+    if (hit) return hit;
+    const r = await req("WAWebFindChatAction").findOrCreateLatestChat(wid, "sound-sticker-sender");
+    return (r && r.chat) || r;
   }
 
   // Step 1: push the audio through WhatsApp's own uploader by sending it as a voice note
