@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound Sticker</title>
+<style>
+*{box-sizing:border-box;font:13px system-ui,sans-serif}
+body{margin:0;padding:12px;background:#fff;color:#111}
+h1{font-size:15px;margin:0 0 8px}
+#drop{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;border:2px dashed #25d366;border-radius:12px;padding:28px 12px;text-align:center;cursor:pointer}
+#drop.over{background:#e9fbf0}
+.sq{width:200px;height:200px;margin:8px auto;background:#eee;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sq video,.sq img{max-width:100%;max-height:100%}
+.sq.fill video{width:100%;height:100%;object-fit:cover}
+.row{margin:8px 0}
+button{width:100%;border:0;border-radius:8px;padding:10px;background:#25d366;color:#fff;cursor:pointer;font-weight:600;margin-top:6px}
+button.ghost{background:#eee;color:#111}
+button:disabled{opacity:.5;cursor:default}
+.bar{height:6px;background:#eee;border-radius:3px;overflow:hidden}.bar div{height:100%;width:0;background:#25d366}
+small,.hint{color:#666}
+#log{margin-top:8px;max-height:160px;overflow:auto;white-space:pre-wrap;background:#f3f3f3;border-radius:6px;padding:6px;font:11px ui-monospace,monospace}
+audio{width:100%;margin-top:6px}
+</style></head>
+<body>
+<h1>Sound sticker</h1>
+<label id="drop" tabindex="0"><input id="file" type="file" accept="video/*" hidden>
+<strong>Drop a video here</strong><span class="hint">or click to choose. Max 10 seconds are used.</span></label>
+<section id="editor" hidden>
+ <div class="sq" id="frame"><video id="preview" playsinline muted loop></video></div>
+ <div class="row"><label><input type="radio" name="fit" value="fit" checked> Fit</label> &nbsp; <label><input type="radio" name="fit" value="fill"> Fill (crop)</label></div>
+ <div class="row">Start at <output id="startOut">0.0s</output><input id="start" type="range" min="0" max="0" step="0.1" value="0" style="width:100%"></div>
+ <p id="lenInfo" class="hint"></p>
+ <button id="go" class="ghost">Convert again with these settings</button>
+ <div id="progress" hidden><div class="bar"><div id="barFill"></div></div><p id="status" class="hint"></p></div>
+</section>
+<section id="result" hidden>
+ <div class="sq"><img id="outImg" alt="sticker"></div>
+ <p id="meta" class="hint"></p><audio id="outAudio" controls hidden></audio>
+ <label><input type="checkbox" id="auto"> Send automatically after converting</label>
+ <button id="send">Send to the open WhatsApp chat</button>
+</section>
+<div id="log"></div>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
