@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "WhatsApp Sound Sticker Sender",
+  "version": "0.1.0",
+  "description": "Send an animated sticker with an audio track from WhatsApp Web. Unofficial.",
+  "content_scripts": [
+    { "matches": ["https://web.whatsapp.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["page.js"], "matches": ["https://web.whatsapp.com/*"] }
+  ]
+}
